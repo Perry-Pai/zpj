@@ -1,0 +1,639 @@
+---
+/**
+ * Contact Page (English)
+ *
+ * Route: /en/contact
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { siteConfig } from '../../config';
+import { loadTranslations, createTranslator, getLanguageFromUrl } from '../../utils/i18n';
+
+const currentLang = getLanguageFromUrl(Astro.url);
+const translations = await loadTranslations(currentLang);
+const t = createTranslator(translations);
+---
+
+<BaseLayout
+  title={t('contact.title') + ' | ' + siteConfig.author.name}
+  description={t('contact.subtitle')}
+>
+  <main class="contact-page">
+    <header class="contact-header">
+      <h1>{t('contact.title')}</h1>
+      <p class="contact-tagline">{t('contact.subtitle')}</p>
+    </header>
+
+    <div class="contact-grid">
+      <!-- Contact Info -->
+      <section class="contact-info">
+        <h2>{t('contact.getInTouch')}</h2>
+        <p class="contact-intro">{t('contact.intro')}</p>
+        
+        <div class="contact-methods">
+          <a href={`mailto:${siteConfig.author.email}`} class="contact-method">
+            <div class="method-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+            </div>
+            <div class="method-content">
+              <span class="method-label">{t('contact.email')}</span>
+              <span class="method-value">{siteConfig.author.email}</span>
+            </div>
+          </a>
+
+          <a href={`tel:${siteConfig.author.phone}`} class="contact-method">
+            <div class="method-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+              </svg>
+            </div>
+            <div class="method-content">
+              <span class="method-label">{t('contact.phone')}</span>
+              <span class="method-value">{siteConfig.author.phone}</span>
+            </div>
+          </a>
+
+          <div class="contact-method wechat-method">
+            <div class="method-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M21.5 1.5h-19C1.12 1.5 0 2.62 0 4.5v15c0 1.88 1.12 3.5 2.5 3.5h5.6v-8.83c0-1.46.68-2.79 1.71-3.7.24-.22.52-.4.82-.53V5h2.6v4.27c.3.13.58.31.82.53 1.03.91 1.71 2.24 1.71 3.7V21h5.6c1.88 0 3.5-1.62 3.5-3.5V4.5C24 2.62 22.88 1.5 21.5 1.5z"></path>
+              </svg>
+            </div>
+            <div class="method-content">
+              <span class="method-label">{t('contact.wechat')}</span>
+              <span class="method-value">{t('contact.scanQR')}</span>
+            </div>
+            <div class="wechat-qr">
+              <img src="/images/wechat-qr.png" alt="WeChat QR Code" />
+              <span class="qr-caption">{t('contact.wechatCaption')}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="availability">
+          <div class="availability-indicator">
+            <span class="availability-dot"></span>
+            <span class="availability-text">{t('contact.available')}</span>
+          </div>
+          <p class="availability-note">{t('contact.availabilityNote')}</p>
+        </div>
+      </section>
+
+      <!-- Contact Form -->
+      <section class="contact-form-section">
+        <h2>{t('contact.sendMessage')}</h2>
+        <form id="contact-form" class="contact-form" action="https://formspree.io/f/xjyvkgol" method="POST">
+          <input type="hidden" name="_next" value="/en/contact?success=true" />
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="name">{t('contact.name')}</label>
+              <input type="text" id="name" name="name" required autocomplete="name" />
+            </div>
+            <div class="form-group">
+              <label for="email">{t('contact.email')}</label>
+              <input type="email" id="email" name="email" required autocomplete="email" />
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="subject">{t('contact.subject')}</label>
+            <select id="subject" name="subject" required>
+              <option value="">{t('contact.selectSubject')}</option>
+              <option value="project">{t('contact.subject.project')}</option>
+              <option value="collaboration">{t('contact.subject.collaboration')}</option>
+              <option value="speaking">{t('contact.subject.speaking')}</option>
+              <option value="other">{t('contact.subject.other')}</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="message">{t('contact.message')}</label>
+            <textarea id="message" name="message" rows="6" required placeholder={t('contact.messagePlaceholder')}></textarea>
+          </div>
+          
+          <button type="submit" class="btn btn-primary btn-submit">
+            <span class="btn-text">{t('contact.send')}</span>
+            <span class="btn-loading" hidden>
+              <svg class="spinner" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
+                <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path>
+              </svg>
+              {t('contact.sending')}
+            </span>
+          </button>
+          
+          <p class="form-note">{t('contact.formNote')}</p>
+        </form>
+
+        <div id="form-success" class="form-success" hidden>
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          <h3>{t('contact.successTitle')}</h3>
+          <p>{t('contact.successMessage')}</p>
+        </div>
+
+        <div id="form-error" class="form-error" hidden>
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" y1="9" x2="9" y2="15"></line>
+            <line x1="9" y1="9" x2="15" y2="15"></line>
+          </svg>
+          <h3>{t('contact.errorTitle')}</h3>
+          <p>{t('contact.errorMessage')}</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Social Links -->
+    <section class="social-section">
+      <h2>{t('contact.socialTitle')}</h2>
+      <div class="social-links">
+        {Object.entries(siteConfig.author.social).filter(([, url]) => url).map(([platform, url]) => (
+          <a href={url as string} target="_blank" rel="noopener noreferrer" class="social-link" aria-label={platform}>
+            <span class="social-icon">
+              {platform === 'linkedin' && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                </svg>
+              )}
+              {platform === 'behance' && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M21.731 11.625c0-3.377-2.162-5.917-5.805-5.917-3.017 0-4.526 1.796-5.153 2.938-.141.271-.51.332-.817.125l-.368-.247c.724-.434 1.217-1.13 1.217-1.985 0-1.951-1.758-3.271-4.424-3.271-2.74 0-4.699 1.455-4.699 3.896 0 2.571 2.04 3.916 4.621 3.916 1.375 0 2.412-.629 2.933-1.385.118-.165.348-.238.574-.121l.337.178c-.54.768-1.224 1.487-2.265 1.487-2.52 0-3.967-1.913-3.967-4.083 0-2.091 1.506-3.546 4.261-3.546 2.37 0 3.839 1.286 4.283 2.91.139.522.094 1.09-.163 1.573l-.401.377c.43-.402.736-1.004.736-1.56 0-1.287-1.034-2.067-2.85-2.067-1.928 0-3.09 1.227-3.516 2.738H.835v18.437h6.173c1.687 0 3.416-.474 4.597-1.568 1.042-.933 1.692-2.447 1.692-4.108 0-2.169-1.37-4.054-4.283-4.054-2.637 0-4.378 1.703-4.378 3.981 0 1.768 1.106 2.906 2.755 2.906 1.014 0 1.831-.458 2.323-1.131.134-.18.45-.256.645-.11l.29.177c-.545.82-1.244 1.564-2.252 1.564-3.644 0-5.772-3.055-5.772-6.68 0-3.68 2.27-6.41 6.406-6.41 3.29 0 5.172 2.06 5.172 5.466 0 1.241-.309 2.259-.875 3.103.166.199.393.316.642.25.172-.035.32-.191.373-.391.38-1.475 1.51-3.78 2.394-5.476 2.394h.006v6.307h6.38V11.625z"/>
+                </svg>
+              )}
+              {platform === 'github' && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/>
+                </svg>
+              )}
+              {platform === 'instagram' && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+              )}
+              {platform === 'email' && (
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+              )}
+            </span>
+            <span class="social-label">{platform}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Contact form handling
+    const form = document.getElementById('contact-form') as HTMLFormElement;
+    const successDiv = document.getElementById('form-success') as HTMLElement;
+    const errorDiv = document.getElementById('form-error') as HTMLElement;
+    const submitBtn = form?.querySelector('.btn-submit') as HTMLButtonElement;
+    const btnText = submitBtn?.querySelector('.btn-text') as HTMLElement;
+    const btnLoading = submitBtn?.querySelector('.btn-loading') as HTMLElement;
+
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        if (submitBtn) submitBtn.disabled = true;
+        if (btnText) btnText.hidden = true;
+        if (btnLoading) btnLoading.hidden = false;
+        
+        try {
+          const formData = new FormData(form);
+          const response = await fetch(form.action, {
+            method: 'POST',
+            body: formData,
+            headers: { 'Accept': 'application/json' }
+          });
+          
+          if (response.ok) {
+            form.hidden = true;
+            successDiv.hidden = false;
+            form.reset();
+          } else {
+            throw new Error('Form submission failed');
+          }
+        } catch {
+          errorDiv.hidden = false;
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+          if (btnText) btnText.hidden = false;
+          if (btnLoading) btnLoading.hidden = true;
+        }
+      });
+    }
+  </script>
+
+  <style>
+    .contact-page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 1.5rem 4rem;
+    }
+
+    .contact-header {
+      text-align: center;
+      margin-bottom: 4rem;
+    }
+
+    .contact-header h1 {
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+      color: var(--color-text);
+    }
+
+    .contact-tagline {
+      font-size: 1.25rem;
+      color: var(--color-text-secondary);
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      margin-bottom: 4rem;
+    }
+
+    .contact-info h2,
+    .contact-form-section h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: var(--color-text);
+    }
+
+    .contact-intro {
+      color: var(--color-text-secondary);
+      line-height: 1.7;
+      margin-bottom: 2rem;
+    }
+
+    .contact-methods {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .contact-method {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1rem;
+      background: var(--color-bg-secondary);
+      border: 1px solid var(--color-border);
+      border-radius: var(--border-radius-lg);
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .contact-method:hover {
+      border-color: var(--color-accent);
+      transform: translateX(4px);
+    }
+
+    .wechat-method {
+      position: relative;
+    }
+
+    .method-icon {
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-accent-muted);
+      color: var(--color-accent);
+      border-radius: var(--border-radius-md);
+      flex-shrink: 0;
+    }
+
+    .method-content {
+      flex: 1;
+    }
+
+    .method-label {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .method-value {
+      font-size: 0.9375rem;
+      color: var(--color-text);
+      font-weight: 500;
+    }
+
+    .wechat-qr {
+      position: absolute;
+      left: calc(100% + 1rem);
+      top: 0;
+      text-align: center;
+      background: var(--color-bg-secondary);
+      border: 1px solid var(--color-border);
+      border-radius: var(--border-radius-lg);
+      padding: 1rem;
+      box-shadow: var(--shadow-lg);
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(-10px);
+      transition: all 0.2s ease;
+      z-index: 10;
+    }
+
+    .wechat-method:hover .wechat-qr {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+    }
+
+    .wechat-qr img {
+      width: 140px;
+      height: 140px;
+      border-radius: var(--border-radius-md);
+      margin-bottom: 0.5rem;
+    }
+
+    .qr-caption {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+    }
+
+    .availability {
+      padding: 1.5rem;
+      background: var(--color-bg-secondary);
+      border: 1px solid var(--color-border);
+      border-radius: var(--border-radius-lg);
+    }
+
+    .availability-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .availability-dot {
+      width: 10px;
+      height: 10px;
+      background: #22c55e;
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    .availability-text {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .availability-note {
+      font-size: 0.875rem;
+      color: var(--color-text-secondary);
+    }
+
+    /* Form */
+    .contact-form {
+      background: var(--color-bg-secondary);
+      border: 1px solid var(--color-border);
+      border-radius: var(--border-radius-lg);
+      padding: 2rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--border-radius-md);
+      color: var(--color-text);
+      font-size: 1rem;
+      font-family: inherit;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px var(--color-accent-muted);
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+      color: var(--color-text-muted);
+    }
+
+    .form-group select {
+      cursor: pointer;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 1rem 2rem;
+      background: var(--color-accent);
+      color: var(--color-bg);
+      border: none;
+      border-radius: var(--border-radius-md);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background: var(--color-accent-hover);
+    }
+
+    .btn-submit:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .form-note {
+      margin-top: 1rem;
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      text-align: center;
+    }
+
+    .form-success,
+    .form-error {
+      text-align: center;
+      padding: 3rem 2rem;
+    }
+
+    .form-success svg {
+      color: #22c55e;
+      margin-bottom: 1rem;
+    }
+
+    .form-error svg {
+      color: #ef4444;
+      margin-bottom: 1rem;
+    }
+
+    .form-success h3,
+    .form-error h3 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-success p,
+    .form-error p {
+      color: var(--color-text-secondary);
+    }
+
+    /* Social */
+    .social-section {
+      text-align: center;
+      padding-top: 3rem;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .social-section h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: var(--color-text);
+    }
+
+    .social-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.25rem;
+      background: var(--color-bg-secondary);
+      border: 1px solid var(--color-border);
+      border-radius: var(--border-radius-lg);
+      color: var(--color-text-secondary);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .social-link:hover {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+      transform: translateY(-2px);
+    }
+
+    .social-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 768px) {
+      .contact-page {
+        padding: 0 1rem 3rem;
+      }
+
+      .contact-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .contact-header h1 {
+        font-size: 2.5rem;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .contact-form {
+        padding: 1.5rem;
+      }
+
+      .wechat-qr {
+        position: static;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        margin-top: 1rem;
+        box-shadow: none;
+        border: none;
+        background: transparent;
+        padding: 0;
+      }
+    }
+
+    [style*="--delay"] {
+      animation-delay: var(--delay) !important;
+    }
+  </style>

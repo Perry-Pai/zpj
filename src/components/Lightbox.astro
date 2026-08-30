@@ -1,0 +1,496 @@
+---
+/**
+ * Lightbox Component
+ *
+ * Accessible image gallery with keyboard navigation, swipe support, and zoom.
+ * Uses native <dialog> element for modal behavior.
+ *
+ * @component
+ * @param {Array<{src: string, alt: string, caption?: string}>} images - Array of image objects
+ * @param {number} [initialIndex=0] - Starting image index
+ */
+interface LightboxImage {
+  src: string;
+  alt: string;
+  caption?: string;
+}
+
+interface LightboxProps {
+  images: LightboxImage[];
+  initialIndex?: number;
+}
+
+const { images, initialIndex = 0 } = Astro.props as LightboxProps;
+---
+
+<dialog id="lightbox-dialog" class="lightbox" data-images={JSON.stringify(images)} role="dialog" aria-modal="true" aria-label="Image gallery">
+  <div class="lightbox-backdrop" tabindex="-1"></div>
+  
+  <div class="lightbox-container">
+    <!-- Close Button -->
+    <button 
+      class="lightbox-close" 
+      aria-label="Close gallery"
+      type="button"
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+
+    <!-- Navigation -->
+    <button 
+      class="lightbox-nav lightbox-prev" 
+      aria-label="Previous image"
+      type="button"
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </button>
+
+    <button 
+      class="lightbox-nav lightbox-next" 
+      aria-label="Next image"
+      type="button"
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </button>
+
+    <!-- Image Container -->
+    <figure class="lightbox-figure">
+      <img 
+        id="lightbox-image" 
+        src={images[initialIndex]?.src || ''} 
+        alt={images[initialIndex]?.alt || ''} 
+        loading="lazy"
+      />
+      <figcaption id="lightbox-caption" class="lightbox-caption">
+        {images[initialIndex]?.caption || ''}
+      </figcaption>
+    </figure>
+
+    <!-- Counter -->
+    <div class="lightbox-counter" aria-live="polite">
+      <span id="lightbox-current">{initialIndex + 1}</span> / {images.length}
+    </div>
+  </div>
+
+  <!-- Thumbnails -->
+  {images.length > 1 && (
+    <div class="lightbox-thumbs" role="tablist" aria-label="Image thumbnails">
+      {images.map((img, i) => {
+        const isActive = i === initialIndex;
+        return (
+          <button 
+            class="lightbox-thumb" + (isActive ? ' active' : '') 
+            role="tab" 
+            aria-selected={isActive}
+            aria-label={"View image " + (i + 1)}
+            data-index={i}
+            type="button"
+          >
+            <img src={img.src} alt="" loading="lazy" />
+          </button>
+        );
+      })}
+    </div>
+  )}
+</dialog>
+
+<script is:inline>
+  // Lightbox functionality
+  function initLightbox() {
+    const dialog = document.getElementById('lightbox-dialog');
+    if (!dialog) return;
+
+    const image = document.getElementById('lightbox-image');
+    const caption = document.getElementById('lightbox-caption');
+    const currentEl = document.getElementById('lightbox-current');
+    const closeBtn = dialog.querySelector('.lightbox-close');
+    const prevBtn = dialog.querySelector('.lightbox-prev');
+    const nextBtn = dialog.querySelector('.lightbox-next');
+    const thumbs = dialog.querySelectorAll('.lightbox-thumb');
+    const triggers = document.querySelectorAll('.lightbox-trigger');
+
+    // Parse images from dialog data attribute
+    const imageList = JSON.parse(dialog.dataset.images || '[]');
+    let currentIndex = 0;
+    let touchStartX = 0;
+    let touchEndX = 0;
+    let lastFocusedElement = null;
+
+    function bindEvents() {
+      // Close on backdrop click
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) {
+          close();
+        }
+      });
+
+      // Close button
+      closeBtn?.addEventListener('click', () => close());
+
+      // Navigation buttons
+      nextBtn?.addEventListener('click', () => next());
+      prevBtn?.addEventListener('click', () => prev());
+
+      // Thumbnail clicks
+      thumbs?.forEach((thumb, i) => {
+        thumb.addEventListener('click', () => goTo(i));
+      });
+
+      // Keyboard navigation
+      dialog.addEventListener('keydown', (e) => handleKeydown(e));
+
+      // Focus trap
+      dialog.addEventListener('focusin', (e) => trapFocus(e));
+
+      // Touch swipe
+      dialog.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+      }, { passive: true });
+
+      dialog.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].clientX;
+        handleSwipe();
+      }, { passive: true });
+    }
+
+    function bindTriggers() {
+      triggers?.forEach((trigger, index) => {
+        trigger.addEventListener('click', () => open(index));
+      });
+    }
+
+    function handleKeydown(e) {
+      switch (e.key) {
+        case 'Escape':
+          close();
+          break;
+        case 'ArrowRight':
+          next();
+          break;
+        case 'ArrowLeft':
+          prev();
+          break;
+      }
+    }
+
+    function trapFocus(e) {
+      const focusableElements = dialog.querySelectorAll(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+      
+      if (e.shiftKey && document.activeElement === firstElement) {
+        e.preventDefault();
+        lastElement?.focus();
+      } else if (!e.shiftKey && document.activeElement === lastElement) {
+        e.preventDefault();
+        firstElement?.focus();
+      }
+    }
+
+    function handleSwipe() {
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) {
+          next();
+        } else {
+          prev();
+        }
+      }
+    }
+
+    function open(index) {
+      if (index < 0 || index >= imageList.length) return;
+      
+      lastFocusedElement = document.activeElement;
+      currentIndex = index;
+      updateImage();
+      dialog.showModal();
+      closeBtn?.focus();
+      
+      // Prevent body scroll
+      document.body.style.overflow = 'hidden';
+    }
+
+    function close() {
+      dialog.close();
+      document.body.style.overflow = '';
+      lastFocusedElement?.focus();
+    }
+
+    function next() {
+      const newIndex = currentIndex + 1 >= imageList.length ? 0 : currentIndex + 1;
+      goTo(newIndex);
+    }
+
+    function prev() {
+      const newIndex = currentIndex - 1 < 0 ? imageList.length - 1 : currentIndex - 1;
+      goTo(newIndex);
+    }
+
+    function goTo(index) {
+      if (index < 0 || index >= imageList.length) return;
+      
+      currentIndex = index;
+      updateImage();
+    }
+
+    function updateImage() {
+      const img = imageList[currentIndex];
+      if (!img || !image || !caption || !currentEl) return;
+
+      // Update image with fade transition
+      image.style.opacity = '0';
+      image.style.transform = 'scale(0.98)';
+      
+      setTimeout(() => {
+        image.src = img.src;
+        image.alt = img.alt;
+        caption.textContent = img.caption || '';
+        currentEl.textContent = String(currentIndex + 1);
+        
+        // Update thumbnail active state
+        thumbs?.forEach((thumb, i) => {
+          thumb.classList.toggle('active', i === currentIndex);
+          thumb.setAttribute('aria-selected', String(i === currentIndex));
+        });
+
+        // Fade in
+        requestAnimationFrame(() => {
+          image.style.opacity = '1';
+          image.style.transform = 'scale(1)';
+        });
+      }, 150);
+    }
+
+    bindEvents();
+    bindTriggers();
+  }
+
+  // Initialize when DOM is ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLightbox);
+  } else {
+    initLightbox();
+  }
+</script>
+
+<style>
+  .lightbox {
+    border: none;
+    background: transparent;
+    padding: 0;
+    max-width: none;
+    max-height: none;
+  }
+
+  .lightbox::backdrop {
+    background: rgba(0, 0, 0, 0.95);
+    backdrop-filter: blur(4px);
+    animation: fadeIn 0.2s ease;
+  }
+
+  .lightbox-backdrop {
+    position: fixed;
+    inset: 0;
+    background: transparent;
+  }
+
+  .lightbox-container {
+    position: relative;
+    max-width: 90vw;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .lightbox-figure {
+    margin: 0;
+    max-width: 100%;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .lightbox-figure img {
+    max-width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-xl);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .lightbox-caption {
+    margin-top: 1rem;
+    text-align: center;
+    color: var(--color-text-secondary);
+    font-size: 0.9375rem;
+    max-width: 600px;
+  }
+
+  .lightbox-nav {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--color-text);
+    transition: all 0.2s ease;
+    z-index: 10;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .lightbox:has(:hover) .lightbox-nav,
+  .lightbox-nav:hover {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .lightbox-nav:hover {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-bg);
+  }
+
+  .lightbox-prev {
+    left: 1.5rem;
+  }
+
+  .lightbox-next {
+    right: 1.5rem;
+  }
+
+  .lightbox-close {
+    position: fixed;
+    top: 1.5rem;
+    right: 1.5rem;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--color-text);
+    transition: all 0.2s ease;
+    z-index: 10;
+  }
+
+  .lightbox-close:hover {
+    background: var(--color-error);
+    border-color: var(--color-error);
+    color: var(--color-bg);
+  }
+
+  .lightbox-counter {
+    position: fixed;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--color-text-tertiary);
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    padding: 0.5rem 1rem;
+    border-radius: var(--border-radius-full);
+    z-index: 10;
+  }
+
+  .lightbox-thumbs {
+    display: flex;
+    gap: 0.5rem;
+    padding: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    margin-top: auto;
+    max-width: 90vw;
+  }
+
+  .lightbox-thumb {
+    flex: 0 0 80px;
+    height: 60px;
+    border: 2px solid transparent;
+    border-radius: var(--border-radius-md);
+    overflow: hidden;
+    cursor: pointer;
+    padding: 0;
+    background: var(--color-bg-secondary);
+    transition: all 0.2s ease;
+    scroll-snap-align: center;
+  }
+
+  .lightbox-thumb:hover {
+    border-color: var(--color-border);
+  }
+
+  .lightbox-thumb.active {
+    border-color: var(--color-accent);
+  }
+
+  .lightbox-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .lightbox-thumb:focus {
+    outline: none;
+    border-color: var(--color-accent);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @media (max-width: 768px) {
+    .lightbox-nav {
+      width: 44px;
+      height: 44px;
+    }
+
+    .lightbox-prev { left: 0.75rem; }
+    .lightbox-next { right: 0.75rem; }
+
+    .lightbox-close {
+      width: 40px;
+      height: 40px;
+      top: 0.75rem;
+      right: 0.75rem;
+    }
+
+    .lightbox-counter {
+      bottom: 0.75rem;
+      font-size: 0.8125rem;
+    }
+
+    .lightbox-thumb {
+      flex: 0 0 70px;
+      height: 50px;
+    }
+  }
+</style>

@@ -1,0 +1,103 @@
+---
+title: "YUEDAO Portable Generator"
+role: "Senior Industrial Designer"
+year: 2024
+duration: "8 months"
+teamSize: 4
+status: "completed"
+heroImage: "/projects/yuedao-generator/hero.jpg"
+techStack:
+  - "Industrial Design"
+  - "Mechanical Engineering"
+  - "Metal-Air Battery Tech"
+  - "DFM/DFA"
+  - "Supply Chain Management"
+  - "Kickstarter Campaign"
+specs:
+  "Technology": "Saltwater-activated Metal-Air (Al anode)"
+  "Output": "DC 5V 15W (default 12W)"
+  "Energy Density": "Theoretical 2430Wh / 8100 Wh/kg"
+  "Practical Capacity": "500Wh per 300g fuel plates"
+  "Dimensions": "1.9L, 1.1kg"
+  "Operating Temp": "-20°C to 45°C"
+  "Certifications": "FCC, CE, IPX6"
+  "Noise": "25dB"
+  "Features": "Airplane-safe, No Li-ion, Hybrid Energy Hub"
+outcomeSummary: "Designed the world's first saltwater-activated portable generator. Raised 755K HKD (4852% funded) on Kickstarter with 597 backers. Delivered successfully. Established modular hybrid energy architecture for ecosystem expansion."
+overview: |
+  <p>YUEDAO Portable Generator is a breakthrough in portable energy— the world's first consumer saltwater-activated metal-air generator. Unlike lithium batteries, it stores energy in aluminum fuel plates that generate electricity when exposed to saltwater (or any electrolyte). This fundamental shift eliminates degradation, fire risk, and airline restrictions while achieving theoretical energy densities of 8100 Wh/kg.</p>
+  <p>As lead industrial designer, I owned the complete product development from concept to mass production: industrial design, mechanical architecture, CMF, DFM optimization, supplier qualification, and Kickstarter campaign assets. The product launched on Kickstarter Hong Kong, raising 755,285 HKD (4852% of goal) from 597 backers and successfully delivered.</p>
+problem: |
+  <p>Traditional portable power suffers from three fundamental limitations: <strong>lithium degradation</strong> (capacity loss over time), <strong>safety risks</strong> (thermal runaway, fire), and <strong>transport restrictions</strong> (airline bans on high-capacity Li-ion). For emergency preparedness, off-grid living, and marine applications, these are deal-breakers.</p>
+  <p>Metal-air batteries have existed for decades but remained in military/industrial niches due to complexity: electrolyte management, anode corrosion, power density, and user experience barriers. The challenge was translating this chemistry into a consumer product that anyone can use—just add water.</p>
+constraints:
+  - "Must be activatable with any saltwater (sea water, urine, soup, etc.)—no proprietary consumables"
+  - "Zero maintenance, zero self-discharge, 10+ year shelf life"
+  - "Airline carry-on compliant (no Li-ion, no pressure vessels)"
+  - "Operating temperature -20°C to 45°C for global usability"
+  - "IPX6 water resistance for marine/outdoor use"
+  - "Single-hand operation, intuitive for non-technical users"
+  - "Cost target compatible with consumer pricing (< $200 MSRP)"
+  - "Manufacturable with existing supply chain (no custom battery cells)"
+approach: |
+  <p>The design centered on a <strong>Hybrid Energy Hub architecture</strong>: the generator serves as a universal DC backbone that can parallel with solar, wall adapters, Li-ion packs, and future modules. This "no product is an island" philosophy means the generator isn't a dead-end device—it's the center of an expanding energy ecosystem.</p>
+  <p>Key design decisions:</p>
+  <ul>
+    <li><strong>Slide-open fuel compartment</strong>: User loads 300g aluminum plates (500Wh) in seconds. Compartment decouples fuel from electronics, extending device life and reducing e-waste.</li>
+    <li><strong>Bidirectional DC5521 smart port</strong>: Single port handles input (solar/adapter), output (devices), and parallel connection to other YUEDAO products. Auto-negotiates voltage/current.</li>
+    <li><strong>Top cover as standalone Power Hub</strong>: The generator's top module detaches and functions as a 15W DC power bank—extending utility beyond the generator itself.</li>
+    <li><strong>CMF: Technical ruggedness</strong>: Matte dark gray body with high-visibility orange accents for emergency visibility. Textured grip surfaces for wet-hand operation.</li>
+  </ul>
+keyDecisions:
+  - decision: "Saltwater activation via capillary wicking (no pumps)"
+    reasoning: "Eliminates moving parts, reduces failure points, enables any electrolyte. User just pours water—capillary action distributes it across the anode array."
+    alternatives:
+      - "Active pump circulation (rejected: complexity, power draw, failure risk)"
+      - "Pre-filled sealed electrolyte (rejected: shelf life, shipping weight, airline restrictions)"
+  - decision: "Aluminum anode plates as user-replaceable fuel"
+    reasoning: "Aluminum is abundant, cheap, safe, and achieves 8100 Wh/kg theoretical. 300g plates = 500Wh practical. User buys fuel like printer ink—recurring revenue model."
+    alternatives:
+      - "Zinc anodes (rejected: lower energy density, shape deformation)"
+      - "Magnesium anodes (rejected: cost, handling safety)"
+  - decision: "Hybrid Energy Hub architecture with bidirectional DC5521"
+    reasoning: "Single port standard enables infinite parallel combinations: generator + solar + Li-ion + future modules. No proprietary connectors. Future-proofs the ecosystem."
+    alternatives:
+      - "Multiple dedicated ports (rejected: cost, confusion, obsolescence)"
+      - "Proprietary high-current connector (rejected: ecosystem lock-in, supply risk)"
+impact:
+  metrics:
+    - value: "755K"
+      label: "HKD Raised"
+    - value: "4852%"
+      label: "Funded"
+    - value: "597"
+      label: "Backers"
+    - value: "500Wh"
+      label: "Per Fuel Set"
+    - value: "1.1kg"
+      label: "System Weight"
+    - value: "25dB"
+      label: "Operating Noise"
+  qualitative: |
+    <p>Validated metal-air chemistry as a viable consumer energy category. Established YUEDAO's "modular hybrid microgrid" architecture that all future products build upon. The Kickstarter campaign became a proof-of-concept for hardware crowdfunding in Hong Kong, with unusually high backer confidence for a first-time creator (JXZK).</p>
+    <p>Technical learnings directly informed RoboLite's architecture: the bidirectional DC5521 port, modular parallel topology, and user-replaceable energy storage are now core platform primitives.</p>
+learnings:
+  - "Novel chemistry requires novel UX: users don't understand 'metal-air'—they understand 'add water, get power'. Onboarding must bridge this gap in seconds."
+  - "Crowdfunding hardware demands production-ready design at campaign launch. Backers expect delivery timelines measured in months, not years."
+  - "Hybrid architecture pays off: the generator's DC5521 port enabled RoboLite to parallel with it via a simple cable—zero redesign."
+  - "Airline compliance is a massive differentiator for travel/outdoor markets. Design for it from day one."
+gallery:
+  - "/projects/yuedao-generator/gallery/01.jpg"
+  - "/projects/yuedao-generator/gallery/02.jpg"
+  - "/projects/yuedao-generator/gallery/03.jpg"
+  - "/projects/yuedao-generator/gallery/04.jpg"
+  - "/projects/yuedao-generator/gallery/05.jpg"
+  - "/projects/yuedao-generator/gallery/06.jpg"
+relatedProjects:
+  - "yuedao-rololite"
+featured: true
+order: 1
+---
+# YUEDAO Portable Generator
+
+The world's first saltwater-activated portable generator. Metal-air chemistry. 500Wh from 300g fuel. Airplane-safe. Hybrid Energy Hub architecture.

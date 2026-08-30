@@ -1,0 +1,228 @@
+---
+/**
+ * LanguageSwitcher Component
+ *
+ * Dropdown component for switching between supported languages.
+ * Persists user preference and updates URL with locale prefix.
+ *
+ * @component
+ */
+import { loadTranslations, createTranslator, getLanguageFromUrl } from '../utils/i18n';
+
+const currentLang = getLanguageFromUrl(Astro.url);
+const translations = await loadTranslations(currentLang);
+const t = createTranslator(translations);
+
+const languages = [
+  { code: 'zh', name: '中文', nativeName: '中文' },
+  { code: 'en', name: 'English', nativeName: 'English' },
+] as const;
+---
+
+<script is:inline>
+  // Language switcher logic
+  function initLanguageSwitcher() {
+    const dropdowns = document.querySelectorAll('[data-lang-dropdown]');
+    
+    dropdowns.forEach(dropdown => {
+      const trigger = dropdown.querySelector('[data-lang-trigger]');
+      const menu = dropdown.querySelector('[data-lang-menu]');
+      const options = dropdown.querySelectorAll('[data-lang-option]');
+      
+      if (!trigger || !menu) return;
+      
+      // Toggle dropdown
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dropdown.classList.toggle('open');
+      });
+      
+      // Handle option selection
+      options.forEach(option => {
+        option.addEventListener('click', (e) => {
+          e.preventDefault();
+          const lang = option.getAttribute('data-lang');
+          if (!lang) return;
+          
+          const currentPath = window.location.pathname;
+          let newPath = '';
+          
+          if (lang === 'zh') {
+            newPath = currentPath.replace(/^\/en(\/|$)/, '/');
+            if (newPath === '') newPath = '/';
+          } else if (lang === 'en') {
+            if (currentPath === '/') {
+              newPath = '/en';
+            } else if (!currentPath.startsWith('/en/')) {
+              newPath = '/en' + currentPath;
+            }
+          }
+          
+          if (newPath && newPath !== currentPath) {
+            window.location.href = newPath;
+          }
+          
+          dropdown.classList.remove('open');
+        });
+      });
+      
+      // Close on outside click
+      document.addEventListener('click', (e) => {
+        if (!dropdown.contains(e.target)) {
+          dropdown.classList.remove('open');
+        }
+      });
+      
+      // Keyboard navigation
+      trigger.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          dropdown.classList.remove('open');
+        }
+      });
+    });
+  }
+
+  // Initialize when DOM is ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLanguageSwitcher);
+  } else {
+    initLanguageSwitcher();
+  }
+</script>
+
+<div class="language-switcher">
+  {languages.map(lang => (
+    <details class="lang-dropdown" data-lang-dropdown>
+      <summary class="lang-trigger" data-lang-trigger aria-label={t('common.loading')}>
+        <span class="lang-current">
+          {lang.code === currentLang ? lang.nativeName : languages.find(l => l.code === currentLang)?.nativeName}
+        </span>
+        <svg class="lang-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </summary>
+      <ul class="lang-menu" data-lang-menu role="listbox">
+        {languages.map(l => (
+          <li role="option" aria-selected={l.code === currentLang} data-lang={l.code} data-lang-option class={l.code === currentLang ? 'active' : ''}>
+            <span>{l.nativeName}</span>
+            {l.code === currentLang && (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            )}
+          </li>
+        ))}
+      </ul>
+    </details>
+  ))}
+</div>
+
+<style>
+  .language-switcher {
+    position: relative;
+  }
+
+  .lang-dropdown {
+    position: relative;
+  }
+
+  .lang-trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--color-text);
+    transition: all 0.2s ease;
+    list-style: none;
+    white-space: nowrap;
+  }
+
+  .lang-trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .lang-trigger:hover {
+    border-color: var(--color-accent);
+    background: var(--color-bg-elevated);
+  }
+
+  .lang-trigger:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-accent-transparent);
+  }
+
+  .lang-icon {
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+
+  .lang-dropdown.open .lang-icon {
+    transform: rotate(180deg);
+  }
+
+  .lang-menu {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    min-width: 140px;
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-md);
+    box-shadow: var(--shadow-lg);
+    padding: 0.5rem;
+    list-style: none;
+    margin: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+
+  .lang-dropdown.open .lang-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .lang-menu li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--border-radius-sm);
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--color-text);
+    transition: background 0.15s ease;
+  }
+
+  .lang-menu li:hover {
+    background: var(--color-bg-secondary);
+  }
+
+  .lang-menu li.active {
+    background: var(--color-accent-transparent);
+    color: var(--color-accent);
+  }
+
+  .lang-menu li:focus {
+    outline: none;
+    background: var(--color-accent-transparent);
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 640px) {
+    .lang-menu {
+      right: -1rem;
+      min-width: 120px;
+    }
+  }
+</style>

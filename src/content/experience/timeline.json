@@ -1,0 +1,115 @@
+{
+  "experience": [
+    {
+      "id": "yuedao",
+      "period": "2023 — Present",
+      "role": "Senior Industrial Designer",
+      "company": "JXZK / YUEDAO",
+      "location": "Hong Kong / Shenzhen",
+      "type": "full-time",
+      "description": "Leading industrial design for YUEDAO ecosystem: portable energy products built on modular hybrid architecture. From concept to mass production.",
+      "highlights": [
+        "YUEDAO Portable Generator: World's first saltwater-activated metal-air generator. 755K HKD raised (4852% funded), 597 backers, delivered.",
+        "YUEDAO RoboLite: 5-in-1 modular magnetic stack platform. Power Hub 150W, Lighting Hub 3-in-1, adjustable 5-30V DC. Kickstarter launching.",
+        "Established 'Hybrid Energy Hub' architecture: bidirectional DC5521 bus, magnetic snap-fit stacking, auto-negotiation firmware.",
+        "Full ownership: ID, mechanical architecture, CMF, DFM, supply chain, certification (FCC/CE/IPX6), campaign assets."
+      ],
+      "skills": [
+        "Industrial Design",
+        "Mechanical Engineering",
+        "Metal-Air Battery Integration",
+        "Modular Systems Architecture",
+        "DFM/DFA",
+        "Supply Chain Management",
+        "Crowdfunding Campaign Design"
+      ],
+      "projects": ["yuedao-generator", "yuedao-rololite"]
+    },
+    {
+      "id": "freelance",
+      "period": "2021 — 2023",
+      "role": "Freelance Industrial Designer",
+      "company": "Multiple Clients",
+      "location": "Remote",
+      "type": "contract",
+      "description": "Product design consulting for hardware startups and established brands. Focus on consumer electronics, outdoor gear, and medical devices.",
+      "highlights": [
+        "Designed 8+ products from concept to production across categories.",
+        "Reduced BOM cost 15-30% through DFM optimization on 3 projects.",
+        "Helped 2 startups launch successful crowdfunding campaigns (Indiegogo/Kickstarter)."
+      ],
+      "skills": [
+        "Product Design",
+        "Design for Manufacturing",
+        "CMF Strategy",
+        "Rapid Prototyping",
+        "User Research",
+        "Cross-cultural Collaboration"
+      ],
+      "projects": []
+    },
+    {
+      "id": "education",
+      "period": "2017 — 2021",
+      "role": "Bachelor of Industrial Design",
+      "company": "University Name",
+      "location": "City, Country",
+      "type": "education",
+      "description": "Comprehensive industrial design education with focus on human-centered design, materials & processes, and design research.",
+      "highlights": [
+        "Graduated with honors / Dean's List.",
+        "Thesis: Modular Energy Systems for Off-Grid Communities.",
+        "Exchange semester at Partner University (if applicable).",
+        "Awards: Red Dot Student / iF Student / National Competition (if applicable)."
+      ],
+      "skills": [
+        "Design Research",
+        "Sketching & Rendering",
+        "CAD (Rhino, SolidWorks, Fusion 360)",
+        "Keyshot Rendering",
+        "Prototyping (CNC, 3D Print, Hand)",
+        "Design Thinking"
+      ],
+      "projects": []
+    }
+  ],
+  "education": [
+    {
+      "degree": "Bachelor of Industrial Design",
+      "institution": "University Name",
+      "year": "2021",
+      "honors": "Dean's List / Honors Graduate"
+    }
+  ],
+  "skills": {
+    "design": [
+      "Industrial Design",
+      "Product Strategy",
+      "User Research",
+      "Design Systems",
+      "CMF Design",
+      "Design for Manufacturing"
+    ],
+    "engineering": [
+      "Mechanical Design",
+      "SolidWorks / Fusion 360",
+      "Rhino / Keyshot",
+      "DFM / DFA",
+      "Tolerance Analysis",
+      "BOM Management"
+    ],
+    "emerging": [
+      "Metal-Air Battery Integration",
+      "Modular Architecture Design",
+      "Power Electronics Packaging",
+      "IoT Hardware Design"
+    ],
+    "process": [
+      "End-to-End Product Development",
+      "Agile Hardware Development",
+      "Supply Chain Qualification",
+      "Regulatory Compliance (FCC/CE/RoHS)",
+      "Crowdfunding Campaign Execution"
+    ]
+  }
+}

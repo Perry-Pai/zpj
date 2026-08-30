@@ -1,0 +1,192 @@
+---
+/**
+ * Navigation Component
+ *
+ * Main site navigation with responsive behavior, theme toggle, and language switcher.
+ * Navigation items are configured in src/config.ts and use i18n keys for labels.
+ *
+ * @component
+ */
+import { loadTranslations, createTranslator, getLanguageFromUrl } from '../utils/i18n';
+import ThemeToggle from './ThemeToggle.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+
+const currentLang = getLanguageFromUrl(Astro.url);
+const translations = await loadTranslations(currentLang);
+const t = createTranslator(translations);
+
+const currentPath = Astro.url.pathname;
+
+/**
+ * Navigation items with i18n keys
+ */
+const navItems = [
+  { key: 'nav.home', href: '/' },
+  { key: 'nav.projects', href: '/projects' },
+  { key: 'nav.about', href: '/about' },
+  { key: 'nav.contact', href: '/contact' },
+];
+
+/**
+ * Determines if a navigation item should be marked as active
+ */
+const isActive = (href: string) => {
+  if (href === '/') {
+    return currentPath === '/' || currentPath === '/zh/' || currentPath === '/en/';
+  }
+  return currentPath.startsWith(href) || currentPath.startsWith('/zh' + href) || currentPath.startsWith('/en' + href);
+};
+---
+
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="nav-scroll">
+    <ul class="nav-list">
+      {navItems.map((item) => (
+        <li class="nav-item">
+          <a 
+            href={item.href} 
+            class:list={['nav-link', { 'nav-link--active': isActive(item.href) }]}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            {t(item.key)}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="nav-end">
+    <LanguageSwitcher />
+    <ThemeToggle />
+  </div>
+</nav>
+
+<script>
+  function updateActiveNav() {
+    const currentPath = window.location.pathname;
+    const navLinks = document.querySelectorAll('.nav-link');
+    
+    navLinks.forEach((link) => {
+      const href = link.getAttribute('href');
+      let isActive = false;
+      
+      if (href === '/') {
+        isActive = currentPath === '/' || currentPath === '/zh/' || currentPath === '/en/';
+      } else if (href) {
+        isActive = currentPath.startsWith(href) || currentPath.startsWith('/zh' + href) || currentPath.startsWith('/en' + href);
+      }
+      
+      link.classList.toggle('nav-link--active', isActive);
+      if (isActive) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  }
+
+  // Run on initial load and after each navigation
+  document.addEventListener('astro:page-load', updateActiveNav);
+</script>
+
+<style>
+  .site-nav {
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg);
+    padding: var(--space-md) 0;
+    margin-bottom: var(--space-md);
+  }
+
+  .nav-scroll {
+    flex: 1;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .nav-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-list {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 2rem;
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem 1.5rem;
+    min-width: max-content;
+  }
+
+  .nav-item {
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  .nav-link {
+    color: var(--color-text-secondary);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    transition: color 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .nav-link:hover {
+    color: var(--color-text);
+  }
+
+  .nav-link--active {
+    color: var(--color-accent);
+  }
+
+  .nav-end {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0 0.75rem;
+    border-left: 1px solid var(--color-border);
+    background: var(--color-bg);
+    position: relative;
+  }
+
+  .nav-end::before {
+    content: '';
+    position: absolute;
+    left: -24px;
+    top: 0;
+    bottom: 0;
+    width: 24px;
+    background: linear-gradient(to right, transparent, var(--color-bg));
+    pointer-events: none;
+  }
+
+  @media (max-width: 768px) {
+    .nav-list {
+      justify-content: flex-start;
+      gap: 1.5rem;
+      padding: 0.5rem 1rem;
+    }
+
+    .nav-link {
+      font-size: 0.75rem;
+    }
+
+    .nav-end {
+      padding: 0 0.5rem;
+      gap: 0.5rem;
+    }
+
+    .nav-end::before {
+      left: -16px;
+      width: 16px;
+    }
+  }
+</style>

@@ -1,0 +1,113 @@
+---
+title: "YUEDAO RoboLite"
+role: "Senior Industrial Designer"
+year: 2025
+duration: "6 months"
+teamSize: 3
+status: "ongoing"
+heroImage: "/projects/yuedao-rololite/hero.jpg"
+techStack:
+  - "Industrial Design"
+  - "Mechanical Engineering"
+  - "Magnetic Snap-Fit Architecture"
+  - "Modular Systems Design"
+  - "Power Electronics Integration"
+  - "Kickstarter Campaign"
+specs:
+  "Architecture": "5-in-1 Magnetic Snap-Fit Modular Stack"
+  "Power Hub": "150W/module, 300W MAX per DC5521, DC 5-30V adjustable"
+  "Lighting Hub": "3-in-1 (Spotlight + Camping Floodlight + Ambient Lantern)"
+  "Light & Power Module": "Lighting + 50W external DC output"
+  "Battery": "2× 21700 cells (Lighting Hub), Slide-open compartment"
+  "Stacking": "Unlimited magnetic stacking, auto-negotiation"
+  "UPS Feature": "Simultaneous car input + fridge output, auto-switch on engine off"
+  "Ecosystem": "Parallels with YUEDAO Generator via dedicated cable"
+outcomeSummary: "Designed a 5-in-1 modular outdoor power & lighting platform. Magnetic snap-fit architecture enables infinite stacking combinations. Kickstarter launching soon. Core innovation: looks like 5-in-1, engineered as infinite expansion platform."
+overview: |
+  <p>YUEDAO RoboLite is the second product in the YUEDAO ecosystem—a 5-in-1 modular camping light and power station built on a magnetic snap-fit architecture. Each module works independently; stack them freely for all-in-one power and lighting. Launching with three core modules (Power Hub, Lighting Hub, Light & Power Module), it's engineered to do far more than its "5-in-1" label suggests.</p>
+  <p>As lead industrial designer, I defined the modular architecture, industrial design, mechanical stacking mechanism, CMF, and campaign assets. The product is currently in pre-launch for Kickstarter Hong Kong.</p>
+problem: |
+  <p>Outdoor enthusiasts carry multiple single-purpose devices: power bank, camping lantern, flashlight, car fridge power, phone charger. Each has its own battery, charging method, and form factor. Result: heavy pack, cable mess, incompatible systems, wasted capacity.</p>
+  <p>Existing "all-in-one" stations are monolithic—fixed capacity, fixed function, can't upgrade or repair. If the battery dies, the whole unit is e-waste. If you need more power, you buy a bigger unit.</p>
+  <p>The insight: <strong>modularity at the energy level, not just the accessory level</strong>. Magnetic snap-fit lets users combine exactly what they need, when they need it—with shared power bus and auto-negotiation.</p>
+constraints:
+  - "Magnetic alignment must survive vibration (off-road, bike mount) without mechanical latches"
+  - "Each module must function completely independently (no dead weight when separated)"
+  - "Power Hub: 150W continuous, 300W peak per port, 5-30V adjustable DC (covers 99% of DC devices)"
+  - "Lighting Hub: 3 modes in one head, 360° rotation, built-in stand, magnetic base"
+  - "Battery compartment: tool-free, slide-open, user-replaceable 21700 cells (Lighting Hub)"
+  - "Power Hub battery NOT user-replaceable (BMS/safety certification)"
+  - "Must parallel with YUEDAO Portable Generator (backward compatibility)"
+  - "Kickstarter-ready: production-grade design at campaign launch"
+approach: |
+  <p>The architecture is a <strong>magnetic snap-fit stack with shared power/data bus</strong>. Each module has:</p>
+  <ul>
+    <li>Neodymium magnet array for alignment + retention (calculated hold force > 5kg)</li>
+    <li>Spring-loaded pogo pins for power (high current) and I2C (communication)</li>
+    <li>Auto-negotiation firmware: modules detect each other, configure optimal power sharing</li>
+  </ul>
+  <p>Three launch modules:</p>
+  <ol>
+    <li><strong>Power Hub</strong>: 150W module, stack 2 for 300W single-port, 3 for 450W system. DC 5-30V adjustable via firmware. Car cigarette lighter UPS: simultaneous input + output, instant cutover on engine off (solves car fridge power loss).</li>
+    <li><strong>Lighting Hub</strong>: 3-in-1 optic (spot 300m + flood 180° + lantern 360°). Fold-out stand. Magnetic base for tent/vehicle mounting. 2× 21700 user-replaceable (slide compartment). NOT included in standard kit—user brings preferred cells.</li>
+    <li><strong>Light & Power Module</strong>: Combines Lighting Hub optics + 50W DC output. For users who need light + device charging in one module.</li>
+  </ol>
+  <p>CMF: Space-grade aluminum + high-temp polycarbonate. Matte charcoal + safety orange accents. IPX4 minimum.</p>
+keyDecisions:
+  - decision: "Magnetic snap-fit + pogo pins (no mechanical latches)"
+    reasoning: "One-hand stack/unstuck. No moving parts to break. Self-aligning. Survives vibration via calculated magnetic force + friction. Pogo pins tolerate ±2mm misalignment."
+    alternatives:
+      - "Mechanical slide rails + latch (rejected: two-hand operation, wear, debris ingress)"
+      - "Twist-lock bayonet (rejected: slower, alignment frustration, single-axis only)"
+  - decision: "User-replaceable 21700 for Lighting Hub, sealed for Power Hub"
+    reasoning: "Lighting = lower current, safer chemistry, user wants runtime flexibility. Power Hub = 150W high current, BMS complexity, certification requires sealed pack. Slide compartment on Lighting Hub decouples cells from device—extends product life, reduces e-waste."
+    alternatives:
+      - "All user-replaceable (rejected: Power Hub safety/certification)"
+      - "All sealed (rejected: Lighting Hub runtime anxiety, e-waste)"
+  - decision: "DC 5-30V adjustable on Power Hub (not fixed 12V/24V)"
+    reasoning: "Covers laptop (20V), drone (12-24V), car fridge (12V/24V), camera (7-8V), router (9-12V) from ONE port. Firmware limits current per voltage for safety. Single port replaces 5+ adapters."
+    alternatives:
+      - "Fixed 12V + 24V ports (rejected: misses 20V laptops, 5V USB-C PD devices)"
+      - "USB-C PD only (rejected: 100W limit, no barrel jack devices, no car fridge)"
+  - decision: "Ecosystem parallel cable to YUEDAO Generator"
+    reasoning: "Generator = energy harvesting (solar/saltwater). RoboLite = energy storage + delivery. Cable connects Generator DC5521 ↔ RoboLite DC5521. Forms 'personal portable hybrid microgrid'. Zero firmware changes—hardware handshake only."
+    alternatives:
+      - "Proprietary high-power connector (rejected: cost, inventory, single-source)"
+      - "Wireless power transfer (rejected: efficiency, alignment, heat, cost)"
+impact:
+  metrics:
+    - value: "150W"
+      label: "Per Power Module"
+    - value: "300W"
+      label: "Max Per Port"
+    - value: "5-30V"
+      label: "Adjustable DC"
+    - value: "3-in-1"
+      label: "Lighting Modes"
+    - value: "∞"
+      label: "Stack Combinations"
+    - value: "2×21700"
+      label: "User Cells"
+  qualitative: |
+    <p>RoboLite proves the YUEDAO platform architecture: a new product category (modular outdoor power) built on shared primitives (DC5521 bus, magnetic stack, auto-negotiation). The Generator and RoboLite are not separate products—they're modules of the same system.</p>
+    <p>Pre-launch interest validates the "looks like 5-in-1, engineered for ∞" positioning. Early community feedback highlights the UPS feature (car fridge) and magnetic stacking as top differentiators.</p>
+learnings:
+  - "Magnetic stacking feels like magic but requires rigorous mechanical validation: drop test, vibration, thermal cycling, magnet degradation over time."
+  - "User-replaceable cells create SKU complexity (with/without cells). Standard kit excludes cells—clear communication essential to avoid 'missing battery' complaints."
+  - "Adjustable 5-30V DC is a powerful spec but needs smart UX: auto-detect common voltages, manual override for edge cases. No one wants to dial voltage on a camping trip."
+  - "Backward compatibility with Generator was 'free' because both share DC5521 + auto-negotiation. Platform thinking pays compound interest."
+gallery:
+  - "/projects/yuedao-rololite/gallery/01.jpg"
+  - "/projects/yuedao-rololite/gallery/02.jpg"
+  - "/projects/yuedao-rololite/gallery/03.jpg"
+  - "/projects/yuedao-rololite/gallery/04.jpg"
+  - "/projects/yuedao-rololite/gallery/05.jpg"
+  - "/projects/yuedao-rololite/gallery/06.jpg"
+relatedProjects:
+  - "yuedao-generator"
+featured: true
+order: 2
+---
+# YUEDAO RoboLite
+
+5-in-1 modular magnetic stack. Power Hub 150W (300W peak). Lighting Hub 3-in-1. Light & Power Module. Infinite combinations. Kickstarter launching soon.

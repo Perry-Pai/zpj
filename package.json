@@ -1,0 +1,56 @@
+{
+  "name": "portfolio-zhangpaiyao",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "张派尧 (Paiyao Zhang) — Industrial Designer Portfolio. Case-study-first portfolio showcasing hardware product design, modular energy systems, and end-to-end product development.",
+  "keywords": [
+    "astro",
+    "portfolio",
+    "industrial-design",
+    "product-design",
+    "hardware",
+    "case-study"
+  ],
+  "author": "张派尧 (Paiyao Zhang)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/portfolio-zhangpaiyao"
+  },
+  "homepage": "https://zhangpaiyao.com",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "sync": "astro sync",
+    "format": "prettier --write .",
+    "lint": "eslint . --ext .astro,.ts,.tsx,.js,.jsx"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.0.0",
+    "@astrojs/sitemap": "^3.6.1",
+    "@astrojs/tailwind": "^5.1.0",
+    "astro": "^5.16.7",
+    "sharp": "^0.34.5",
+    "tailwindcss": "^3.4.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.0",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "eslint": "^9.0.0",
+    "eslint-plugin-astro": "^1.2.0",
+    "prettier": "^3.3.0",
+    "prettier-plugin-astro": "^0.14.0",
+    "prettier-plugin-tailwindcss": "^0.6.0",
+    "typescript": "^5.6.0"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "sharp": true
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
