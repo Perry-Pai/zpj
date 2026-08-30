@@ -71,12 +71,12 @@ export function getSiteConfig(): SiteConfig {
     defaultLanguage,
     languages: ['zh', 'en'],
     author: {
-      name: '张派尧 / Paiyao Zhang',
+      name: '张派尧 丨 Perry Zhang',
       title: 'Senior Industrial Designer',
       bio: '专注硬件产品全生命周期设计 · 模块化架构 · 量产落地。从概念到量产的全流程设计经验，擅长模块化产品架构设计、CMF 策略、供应链协同。',
       email: '854250393@qq.com',
       phone: '+86 130 0394 0021',
-      location: 'Shenzhen / Hong Kong',
+      location: 'Chongqing',
       avatar: null,
       social: {
         github: 'https://github.com/Perry-Pai',
