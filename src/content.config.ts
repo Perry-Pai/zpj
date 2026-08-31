@@ -38,6 +38,12 @@ const projects = defineCollection({
       reasoning: z.string(),
       alternatives: z.array(z.string()).optional(),
     })).optional().default([]),
+    keyFeatures: z.array(z.object({
+      title: z.string(),
+      description: z.string(),
+      icon: z.string().optional(),
+      image: z.string().url().or(z.string().startsWith('/')).optional(),
+    })).optional().default([]),
     impact: z.object({
       metrics: z.array(z.object({
         label: z.string(),
@@ -47,6 +53,13 @@ const projects = defineCollection({
     }),
     learnings: z.array(z.string()).optional().default([]),
     gallery: z.array(z.string().url().or(z.string().startsWith('/'))).optional().default([]),
+    videos: z.array(z.object({
+      title: z.string(),
+      url: z.string().url(),
+      thumbnail: z.string().url().or(z.string().startsWith('/')).optional(),
+      description: z.string().optional(),
+    })).optional().default([]),
+    comparison: z.string().optional(),
     relatedProjects: z.array(z.string()).optional().default([]),
     featured: z.boolean().default(false),
     order: z.number().int().optional(),

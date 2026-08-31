@@ -3,6 +3,9 @@
  * Project Detail Page Template (English)
  *
  * Route: /en/projects/[id]
+ * Mirrors the Chinese template with Kickstarter-inspired layout:
+ * Hero with key metrics → Specs highlights → Rich narrative sections →
+ * Key features → Key decisions → Impact → Gallery/Videos/Comparison → Related.
  */
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Lightbox from '../../../components/Lightbox.astro';
@@ -59,7 +62,7 @@ export async function getStaticPaths() {
   structuredData={structuredData}
 >
   <article class="project-detail">
-    <!-- Hero Section -->
+    <!-- Hero Section with Key Metrics Bar -->
     <header class="project-hero">
       {data.heroImage && (
         <div class="project-hero-image">
@@ -84,155 +87,255 @@ export async function getStaticPaths() {
           </div>
         )}
       </div>
+
+      {/* Key Metrics Bar - inspired by Kickstarter */}
+      {data.impact.metrics && data.impact.metrics.length > 0 && (
+        <div class="key-metrics-bar">
+          {data.impact.metrics.slice(0, 5).map((metric: {label: string, value: string}) => (
+            <div class="key-metric">
+              <span class="key-metric-value">{metric.value}</span>
+              <span class="key-metric-label">{metric.label}</span>
+            </div>
+          ))}
+        </div>
+      )}
     </header>
 
-    <!-- Specs Table -->
+    <!-- Specs Highlights Grid (prominent, card-style like Kickstarter) -->
     {data.specs && Object.keys(data.specs).length > 0 && (
-      <section class="project-specs">
-        <h2>{t('projects.specifications')}</h2>
-        <dl class="specs-table">
+      <section class="project-specs-highlights">
+        <h2 class="section-title">{t('projects.specifications')}</h2>
+        <div class="specs-grid">
           {Object.entries(data.specs).map(([key, value]) => (
-            <div class="spec-row">
+            <div class="spec-card">
               <dt>{key}</dt>
               <dd>{value}</dd>
             </div>
           ))}
-          <div class="spec-row">
-            <dt>{t('projects.status')}</dt>
-            <dd><span class="status-badge status-{data.status}">{t('projects.status.' + data.status)}</span></dd>
-          </div>
-          {data.duration && (
-            <div class="spec-row">
-              <dt>{t('projects.duration')}</dt>
-              <dd>{data.duration}</dd>
-            </div>
-          )}
-          {data.teamSize && (
-            <div class="spec-row">
-              <dt>{t('projects.teamSize')}</dt>
-              <dd>{data.teamSize} {t('common.person')}</dd>
-            </div>
-          )}
-        </dl>
+        </div>
       </section>
     )}
 
-    <!-- Main Content -->
+    <!-- Main Content: Rich narrative sections with inline media support -->
     <div class="project-content">
       <!-- Overview -->
-      <section class="project-section">
-        <h2>{t('projects.overview')}</h2>
-        <set:html>{data.overview}</set:html>
+      <section class="project-section narrative-section">
+        <div class="section-header">
+          <h2>{t('projects.overview')}</h2>
+        </div>
+        <div class="section-body prose">
+          <set:html>{data.overview}</set:html>
+        </div>
       </section>
 
       <!-- Problem -->
-      <section class="project-section">
-        <h2>{t('projects.problem')}</h2>
-        <set:html>{data.problem}</set:html>
+      <section class="project-section narrative-section">
+        <div class="section-header">
+          <h2>{t('projects.problem')}</h2>
+        </div>
+        <div class="section-body prose">
+          <set:html>{data.problem}</set:html>
+        </div>
       </section>
 
       <!-- Constraints -->
       {data.constraints && data.constraints.length > 0 && (
-        <section class="project-section">
-          <h2>{t('projects.constraints')}</h2>
-          <ul class="constraints-list">
-            {data.constraints.map((constraint: string) => (
-              <li>
-                <span class="constraint-marker" aria-hidden="true"></span>
-                {constraint}
-              </li>
-            ))}
-          </ul>
+        <section class="project-section narrative-section">
+          <div class="section-header">
+            <h2>{t('projects.constraints')}</h2>
+          </div>
+          <div class="section-body">
+            <ul class="constraints-list">
+              {data.constraints.map((constraint: string) => (
+                <li>
+                  <span class="constraint-marker" aria-hidden="true"></span>
+                  {constraint}
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       )}
 
       <!-- Approach -->
-      <section class="project-section">
-        <h2>{t('projects.approach')}</h2>
-        <set:html>{data.approach}</set:html>
+      <section class="project-section narrative-section">
+        <div class="section-header">
+          <h2>{t('projects.approach')}</h2>
+        </div>
+        <div class="section-body prose">
+          <set:html>{data.approach}</set:html>
+        </div>
       </section>
+
+      <!-- Key Features / What Makes It Special (Kickstarter style) -->
+      {data.keyFeatures && data.keyFeatures.length > 0 && (
+        <section class="project-section narrative-section key-features-section">
+          <div class="section-header">
+            <h2>{t('projects.keyFeatures')}</h2>
+          </div>
+          <div class="section-body">
+            <div class="features-grid">
+              {data.keyFeatures.map((feature: {title: string, description: string, icon?: string, image?: string}) => (
+                <article class="feature-card">
+                  {feature.image && (
+                    <div class="feature-image">
+                      <img src={feature.image} alt={feature.title} loading="lazy" />
+                    </div>
+                  )}
+                  <div class="feature-content">
+                    {feature.icon && <span class="feature-icon">{feature.icon}</span>}
+                    <h3>{feature.title}</h3>
+                    <p>{feature.description}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       <!-- Key Decisions -->
       {data.keyDecisions && data.keyDecisions.length > 0 && (
-        <section class="project-section">
-          <h2>{t('projects.keyDecisions')}</h2>
-          <div class="decisions-list">
-            {data.keyDecisions.map((decision: {decision: string, reasoning: string, alternatives?: string[]}, index: number) => (
-              <article class="decision-card">
-                <header class="decision-header">
-                  <span class="decision-number">{index + 1}</span>
-                  <h3 class="decision-title">{decision.decision}</h3>
-                </header>
-                <div class="decision-reasoning">
-                  <h4>{t('projects.reasoning')}</h4>
-                  <p>{decision.reasoning}</p>
-                </div>
-                {decision.alternatives && decision.alternatives.length > 0 && (
-                  <div class="decision-alternatives">
-                    <h4>{t('projects.alternatives')}</h4>
-                    <ul>
-                      {decision.alternatives.map((alt: string) => (
-                        <li>{alt}</li>
-                      ))}
-                    </ul>
+        <section class="project-section narrative-section">
+          <div class="section-header">
+            <h2>{t('projects.keyDecisions')}</h2>
+          </div>
+          <div class="section-body">
+            <div class="decisions-list">
+              {data.keyDecisions.map((decision: {decision: string, reasoning: string, alternatives?: string[]}, index: number) => (
+                <article class="decision-card">
+                  <header class="decision-header">
+                    <span class="decision-number">{index + 1}</span>
+                    <h3 class="decision-title">{decision.decision}</h3>
+                  </header>
+                  <div class="decision-reasoning">
+                    <h4>{t('projects.reasoning')}</h4>
+                    <p>{decision.reasoning}</p>
                   </div>
-                )}
-              </article>
-            ))}
+                  {decision.alternatives && decision.alternatives.length > 0 && (
+                    <div class="decision-alternatives">
+                      <h4>{t('projects.alternatives')}</h4>
+                      <ul>
+                        {decision.alternatives.map((alt: string) => (
+                          <li>{alt}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
           </div>
         </section>
       )}
 
       <!-- Tech Stack -->
       {data.techStack && data.techStack.length > 0 && (
-        <section class="project-section">
-          <h2>{t('projects.techStack')}</h2>
-          <ul class="tech-stack-list">
-            {data.techStack.map((tech: string) => (
-              <li>{tech}</li>
-            ))}
-          </ul>
+        <section class="project-section narrative-section">
+          <div class="section-header">
+            <h2>{t('projects.techStack')}</h2>
+          </div>
+          <div class="section-body">
+            <ul class="tech-stack-list">
+              {data.techStack.map((tech: string) => (
+                <li>{tech}</li>
+              ))}
+            </ul>
+          </div>
         </section>
       )}
 
       <!-- Impact -->
-      <section class="project-section">
-        <h2>{t('projects.impact')}</h2>
-        {data.impact.metrics && data.impact.metrics.length > 0 && (
-          <div class="impact-metrics">
-            {data.impact.metrics.map((metric: {label: string, value: string}) => (
-              <div class="metric-card">
-                <span class="metric-value">{metric.value}</span>
-                <span class="metric-label">{metric.label}</span>
-              </div>
-            ))}
+      <section class="project-section narrative-section">
+        <div class="section-header">
+          <h2>{t('projects.impact')}</h2>
+        </div>
+        <div class="section-body">
+          {data.impact.metrics && data.impact.metrics.length > 0 && (
+            <div class="impact-metrics">
+              {data.impact.metrics.map((metric: {label: string, value: string}) => (
+                <div class="metric-card">
+                  <span class="metric-value">{metric.value}</span>
+                  <span class="metric-label">{metric.label}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <div class="impact-qualitative prose">
+            <set:html>{data.impact.qualitative}</set:html>
           </div>
-        )}
-        <div class="impact-qualitative">
-          <set:html>{data.impact.qualitative}</set:html>
         </div>
       </section>
 
       <!-- Learnings -->
       {data.learnings && data.learnings.length > 0 && (
-        <section class="project-section">
-          <h2>{t('projects.learnings')}</h2>
-          <ul class="learnings-list">
-            {data.learnings.map((learning: string) => (
-              <li>
-                <span class="learning-marker" aria-hidden="true"></span>
-                {learning}
-              </li>
-            ))}
-          </ul>
+        <section class="project-section narrative-section">
+          <div class="section-header">
+            <h2>{t('projects.learnings')}</h2>
+          </div>
+          <div class="section-body">
+            <ul class="learnings-list">
+              {data.learnings.map((learning: string) => (
+                <li>
+                  <span class="learning-marker" aria-hidden="true"></span>
+                  {learning}
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       )}
 
-      <!-- Gallery -->
+      <!-- Gallery / Media Section -->
       {data.gallery && data.gallery.length > 0 && (
-        <section class="project-section">
-          <h2>{t('projects.gallery')}</h2>
-          <Lightbox images={data.gallery.map((src: string) => ({ src, alt: data.title, caption: '' }))} />
+        <section class="project-section narrative-section gallery-section">
+          <div class="section-header">
+            <h2>{t('projects.gallery')}</h2>
+          </div>
+          <div class="section-body">
+            <Lightbox images={data.gallery.map((src: string) => ({ src, alt: data.title, caption: '' }))} />
+          </div>
+        </section>
+      )}
+
+      <!-- Videos Section -->
+      {data.videos && data.videos.length > 0 && (
+        <section class="project-section narrative-section videos-section">
+          <div class="section-header">
+            <h2>{t('projects.videos')}</h2>
+          </div>
+          <div class="section-body">
+            <div class="videos-grid">
+              {data.videos.map((video: {title: string, url: string, thumbnail?: string, description?: string}) => (
+                <article class="video-card">
+                  <a href={video.url} target="_blank" rel="noopener noreferrer" class="video-link">
+                    {video.thumbnail && (
+                      <div class="video-thumbnail">
+                        <img src={video.thumbnail} alt={video.title} loading="lazy" />
+                        <span class="play-button" aria-hidden="true">▶</span>
+                      </div>
+                    )}
+                    <div class="video-info">
+                      <h3>{video.title}</h3>
+                      {video.description && <p>{video.description}</p>}
+                    </div>
+                  </a>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <!-- Comparison / Data Section -->
+      {data.comparison && (
+        <section class="project-section narrative-section comparison-section">
+          <div class="section-header">
+            <h2>{t('projects.comparison')}</h2>
+          </div>
+          <div class="section-body prose">
+            <set:html>{data.comparison}</set:html>
+          </div>
         </section>
       )}
     </div>
@@ -392,40 +495,31 @@ export async function getStaticPaths() {
     color: var(--color-accent);
   }
 
-  /* Specs Table */
-  .project-specs {
-    margin-bottom: 4rem;
-    padding: 2rem;
-    background: var(--color-bg-secondary);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-xl);
+  /* Key Metrics Bar - Kickstarter style */
+  .key-metrics-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--color-border);
+    margin-top: 1.5rem;
   }
 
-  .project-specs h2 {
-    margin-bottom: 1.5rem;
-    font-size: 1.25rem;
-  }
-
-  .specs-table {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1rem;
-  }
-
-  .spec-row {
+  .key-metric {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--color-border);
   }
 
-  .spec-row:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
+  .key-metric-value {
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    font-weight: 700;
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    line-height: 1;
   }
 
-  .spec-row dt {
+  .key-metric-label {
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -433,19 +527,53 @@ export async function getStaticPaths() {
     font-weight: 600;
   }
 
-  .spec-row dd {
-    color: var(--color-text);
-    font-size: 0.9375rem;
+  /* Specs Highlights Grid */
+  .project-specs-highlights {
+    margin-bottom: 4rem;
   }
 
-  .status-badge {
-    display: inline-block;
-    padding: 0.25rem 0.75rem;
-    border-radius: var(--border-radius-full);
-    font-size: 0.75rem;
+  .section-title {
+    font-size: 1.25rem;
     font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: var(--color-text);
+  }
+
+  .specs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .spec-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 1.25rem;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    transition: all 0.2s ease;
+  }
+
+  .spec-card:hover {
+    border-color: var(--color-accent);
+    box-shadow: var(--shadow-md);
+  }
+
+  .spec-card dt {
+    font-size: 0.7rem;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.08em;
+    color: var(--color-text-tertiary);
+    font-weight: 600;
+  }
+
+  .spec-card dd {
+    color: var(--color-text);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.4;
   }
 
   /* Content Sections */
@@ -457,36 +585,73 @@ export async function getStaticPaths() {
     margin-bottom: 4rem;
   }
 
-  .project-section h2 {
-    font-size: 1.5rem;
-    font-weight: 600;
+  .narrative-section .section-header {
     margin-bottom: 1.5rem;
     padding-bottom: 0.75rem;
     border-bottom: 1px solid var(--color-border);
+  }
+
+  .narrative-section .section-header h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
     color: var(--color-text);
+    margin: 0;
   }
 
-  .project-section p {
-    margin-bottom: 1rem;
-    line-height: 1.7;
+  .section-body {
     color: var(--color-text-secondary);
+    line-height: 1.8;
   }
 
-  .project-section ul, .project-section ol {
-    margin-bottom: 1rem;
+  .prose {
+    font-size: 1rem;
+  }
+
+  .prose p {
+    margin-bottom: 1.25rem;
+  }
+
+  .prose ul, .prose ol {
+    margin-bottom: 1.25rem;
     padding-left: 1.5rem;
   }
 
-  .project-section li {
+  .prose li {
     margin-bottom: 0.5rem;
     line-height: 1.7;
-    color: var(--color-text-secondary);
+  }
+
+  .prose strong {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
+  .prose a {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .prose h3, .prose h4 {
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    color: var(--color-text);
+  }
+
+  .prose img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--border-radius-lg);
+    margin: 1.5rem 0;
   }
 
   /* Constraints */
   .constraints-list {
     list-style: none;
     padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
   }
 
   .constraints-list li {
@@ -497,7 +662,6 @@ export async function getStaticPaths() {
     background: var(--color-bg-secondary);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
-    margin-bottom: 0.75rem;
   }
 
   .constraint-marker {
@@ -507,6 +671,76 @@ export async function getStaticPaths() {
     border-radius: 50%;
     background: var(--color-accent);
     margin-top: 0.5rem;
+  }
+
+  /* Key Features Section */
+  .key-features-section .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .feature-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1rem;
+    align-items: start;
+    padding: 1.5rem;
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    transition: all 0.2s ease;
+  }
+
+  .feature-card:hover {
+    border-color: var(--color-accent);
+  }
+
+  .feature-image {
+    grid-row: span 2;
+    width: 80px;
+    height: 80px;
+    border-radius: var(--border-radius-md);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .feature-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .feature-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .feature-content h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 0.375rem;
+  }
+
+  .feature-content p {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 640px) {
+    .feature-card {
+      grid-template-columns: 1fr;
+    }
+    .feature-image {
+      grid-row: auto;
+      width: 100%;
+      height: 160px;
+      aspect-ratio: 16/9;
+    }
   }
 
   /* Decisions */
@@ -635,7 +869,6 @@ export async function getStaticPaths() {
   }
 
   .impact-qualitative {
-    color: var(--color-text-secondary);
     line-height: 1.7;
   }
 
@@ -643,6 +876,9 @@ export async function getStaticPaths() {
   .learnings-list {
     list-style: none;
     padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
   }
 
   .learnings-list li {
@@ -653,7 +889,6 @@ export async function getStaticPaths() {
     background: var(--color-bg-secondary);
     border: 1px solid var(--color-border);
     border-radius: var(--border-radius-md);
-    margin-bottom: 0.75rem;
   }
 
   .learning-marker {
@@ -663,6 +898,111 @@ export async function getStaticPaths() {
     border-radius: 50%;
     background: var(--color-accent);
     margin-top: 0.5rem;
+  }
+
+  /* Gallery */
+  .gallery-section .section-body {
+    margin: 0;
+  }
+
+  /* Videos */
+  .videos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .video-card {
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    transition: all 0.2s ease;
+  }
+
+  .video-card:hover {
+    border-color: var(--color-accent);
+  }
+
+  .video-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .video-thumbnail {
+    position: relative;
+    aspect-ratio: 16/9;
+    overflow: hidden;
+  }
+
+  .video-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  .video-card:hover .video-thumbnail img {
+    transform: scale(1.02);
+  }
+
+  .play-button {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.5);
+    color: white;
+    font-size: 3rem;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .video-card:hover .play-button {
+    opacity: 1;
+  }
+
+  .video-info {
+    padding: 1rem;
+  }
+
+  .video-info h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+  }
+
+  .video-info p {
+    font-size: 0.875rem;
+    color: var(--color-text-secondary);
+    margin: 0;
+  }
+
+  /* Comparison */
+  .comparison-section .prose table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.5rem 0;
+  }
+
+  .comparison-section .prose th,
+  .comparison-section .prose td {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    text-align: left;
+  }
+
+  .comparison-section .prose th {
+    background: var(--color-bg-secondary);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .comparison-section .prose td {
+    color: var(--color-text-secondary);
   }
 
   /* Related Projects */
@@ -745,7 +1085,15 @@ export async function getStaticPaths() {
       font-size: 2rem;
     }
 
-    .specs-table {
+    .key-metrics-bar {
+      gap: 1.5rem;
+    }
+
+    .key-metric-value {
+      font-size: 1.75rem;
+    }
+
+    .specs-grid {
       grid-template-columns: 1fr;
     }
 
@@ -766,6 +1114,10 @@ export async function getStaticPaths() {
     .related-card .project-card-image {
       width: 100%;
       aspect-ratio: 16/9;
+    }
+
+    .videos-grid {
+      grid-template-columns: 1fr;
     }
   }
 </style>
